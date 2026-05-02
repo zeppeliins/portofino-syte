@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portfolio — Photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --surface: #181818;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e;
+    --accent2: #e8d5b0;
+    --text: #e8e4dc;
+    --text-dim: #7a7570;
+    --text-muted: #3a3733;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-mono: 'DM Mono', monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR ── */
+  #cursor {
+    position: fixed; top: 0; left: 0; z-index: 9999;
+    pointer-events: none;
+    mix-blend-mode: difference;
+  }
+  #cursor-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s var(--ease);
+  }
+  #cursor-ring {
+    position: fixed; top: 0; left: 0; z-index: 9998;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,169,110,0.4);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.35s var(--ease), width 0.3s var(--ease), height 0.3s var(--ease), border-color 0.3s;
+    pointer-events: none;
+  }
+  body.hovering #cursor-ring {
+    width: 60px; height: 60px;
+    border-color: var(--accent);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 48px;
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,10,0.7);
+    border-bottom: 1px solid var(--border);
+    transition: padding 0.4s var(--ease);
+  }
+  nav.scrolled { padding: 16px 48px; }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    text-decoration: none;
+    opacity: 0;
+    animation: fadeUp 0.8s var(--ease) 0.2s forwards;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 36px;
+    list-style: none;
+  }
+  .nav-links .nav-btn {
+    background: none; border: none;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    opacity: 0;
+    animation: fadeUp 0.8s var(--ease) forwards;
+    position: relative;
+    cursor: none;
+    padding: 0;
+  }
+  .nav-links .nav-btn::after {
+    content: '';
+    position: absolute; bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s var(--ease);
+  }
+  .nav-links .nav-btn:hover { color: var(--text); }
+  .nav-links .nav-btn:hover::after { width: 100%; }
+  .nav-links li:nth-child(1) .nav-btn { animation-delay: 0.3s; }
+  .nav-links li:nth-child(2) .nav-btn { animation-delay: 0.4s; }
+  .nav-links li:nth-child(3) .nav-btn { animation-delay: 0.5s; }
+
+  .lang-toggle {
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0;
+    animation: fadeUp 0.8s var(--ease) 0.6s forwards;
+  }
+  .lang-btn {
+    background: none; border: none;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: color 0.3s;
+    padding: 4px 8px;
+    border-radius: 2px;
+  }
+  .lang-btn.active { color: var(--accent); background: rgba(200,169,110,0.08); }
+  .lang-sep { color: var(--text-muted); font-size: 10px; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: linear-gradient(135deg, #0f0e0c 0%, #1a1612 40%, #0a0a0a 100%);
+  }
+  .hero-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(200,169,110,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(200,169,110,0.03) 0%, transparent 60%);
+  }
+
+  /* ── HERO IMAGE GRID ── */
+  .hero-images {
+    position: absolute; inset: 0; z-index: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2px;
+    opacity: 0.15;
+    filter: grayscale(30%);
+  }
+  .hero-img-cell {
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .hero-img-cell img {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(1.05);
+    transition: transform 8s ease;
+  }
+  .hero-img-cell:hover img { transform: scale(1.0); }
+
+  /* Gradient overlay on hero */
+  .hero::after {
+    content: '';
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(
+      to bottom,
+      rgba(10,10,10,0.4) 0%,
+      rgba(10,10,10,0.1) 30%,
+      rgba(10,10,10,0.6) 70%,
+      rgba(10,10,10,0.95) 100%
+    );
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s var(--ease) 0.4s forwards;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 9vw, 130px);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    overflow: hidden;
+  }
+  .hero-title .line {
+    display: block;
+    opacity: 0;
+    transform: translateY(80px);
+    animation: slideUp 0.9s var(--ease) forwards;
+  }
+  .hero-title .line:nth-child(1) { animation-delay: 0.5s; }
+  .hero-title .line:nth-child(2) { animation-delay: 0.65s; font-style: italic; color: var(--accent); }
+  .hero-title .line:nth-child(3) { animation-delay: 0.8s; }
+
+  .hero-meta {
+    display: flex; align-items: center; gap: 40px;
+    margin-top: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s var(--ease) 1s forwards;
+  }
+  .hero-meta-item { color: var(--text-dim); font-size: 11px; letter-spacing: 0.1em; }
+  .hero-meta-item strong { color: var(--text); display: block; font-weight: 400; margin-bottom: 2px; }
+  .hero-scroll {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 12px;
+    color: var(--text-dim); font-size: 11px; letter-spacing: 0.1em;
+  }
+  .scroll-line {
+    width: 40px; height: 1px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: scaleX 1s var(--ease) 1.4s both;
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 100px 48px; }
+
+  .section-header {
+    display: flex; align-items: baseline; gap: 24px;
+    margin-bottom: 60px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+  .section-num {
+    font-size: 11px; letter-spacing: 0.2em;
+    color: var(--accent); opacity: 0.6;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+
+  /* ── MASONRY GRID ── */
+  .masonry {
+    columns: 3;
+    column-gap: 12px;
+  }
+  .masonry-item {
+    break-inside: avoid;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    cursor: none;
+  }
+  .masonry-item img {
+    width: 100%; display: block;
+    transition: transform 0.7s var(--ease), filter 0.5s;
+    filter: grayscale(10%);
+  }
+  .masonry-item:hover img {
+    transform: scale(1.04);
+    filter: grayscale(0%);
+  }
+  .masonry-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    display: flex; align-items: flex-end;
+    padding: 20px;
+  }
+  .masonry-item:hover .masonry-overlay { opacity: 1; }
+  .masonry-label {
+    font-size: 11px; letter-spacing: 0.14em;
+    color: var(--accent2); text-transform: uppercase;
+  }
+
+  /* ── CATEGORIES ── */
+  #categories { background: var(--bg2); }
+
+  .cat-tabs {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 48px;
+  }
+  .cat-tab {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    cursor: none;
+    transition: all 0.3s var(--ease);
+    border-radius: 1px;
+  }
+  .cat-tab:hover, .cat-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .cat-item {
+    position: relative; overflow: hidden;
+    background: var(--surface);
+    aspect-ratio: 4/3;
+    cursor: none;
+    display: none;
+  }
+  .cat-item.visible { display: block; }
+  .cat-item img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.7s var(--ease), filter 0.5s;
+    filter: grayscale(15%);
+  }
+  .cat-item:hover img { transform: scale(1.06); filter: grayscale(0%); }
+  .cat-item-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 55%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    display: flex; align-items: flex-end; padding: 20px;
+    flex-direction: column; align-items: flex-start;
+  }
+  .cat-item:hover .cat-item-overlay { opacity: 1; }
+  .cat-item-title {
+    font-family: var(--font-display);
+    font-size: 20px; font-weight: 300;
+    color: var(--text);
+  }
+  .cat-item-sub {
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--accent);
+    margin-top: 2px;
+  }
+
+  /* ── ABOUT / CONTACT ── */
+  #contact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .contact-text {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 300;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .contact-text em { font-style: italic; color: var(--accent); }
+
+  .contact-block { display: flex; flex-direction: column; gap: 32px; padding-top: 8px; }
+
+  .contact-item {}
+  .contact-item-label {
+    font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 8px;
+  }
+  .contact-item-value {
+    font-size: 14px; color: var(--text);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .contact-item-value:hover { color: var(--accent); }
+
+  .contact-divider {
+    width: 40px; height: 1px;
+    background: var(--border);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-copy {
+    font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em;
+  }
+  .footer-right {
+    font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em;
+  }
+
+  /* ── LIGHTBOX ── */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(5,5,5,0.96);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+    backdrop-filter: blur(12px);
+  }
+  #lightbox.open { opacity: 1; pointer-events: all; }
+  #lightbox img {
+    max-width: 90vw; max-height: 85vh;
+    object-fit: contain;
+    transform: scale(0.92);
+    transition: transform 0.5s var(--ease);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.8);
+  }
+  #lightbox.open img { transform: scale(1); }
+  #lightbox-close {
+    position: absolute; top: 32px; right: 40px;
+    font-size: 24px; color: var(--text-dim);
+    cursor: none; background: none; border: none;
+    transition: color 0.3s;
+  }
+  #lightbox-close:hover { color: var(--accent); }
+
+  /* ── PAGE LOAD ── */
+  #loader {
+    position: fixed; inset: 0; z-index: 9000;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 24px;
+    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+  }
+  #loader.gone { opacity: 0; pointer-events: none; transform: translateY(-8px); }
+  .loader-logo {
+    font-family: var(--font-display);
+    font-size: 48px; font-weight: 300;
+    letter-spacing: 0.1em; color: var(--text);
+  }
+  .loader-logo span { color: var(--accent); }
+  .loader-bar-wrap {
+    width: 200px; height: 1px;
+    background: var(--text-muted);
+    overflow: hidden;
+  }
+  .loader-bar {
+    height: 100%; width: 0%;
+    background: var(--accent);
+    animation: loadBar 1.2s var(--ease) forwards;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(80px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scaleX {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  @keyframes loadBar {
+    from { width: 0%; }
+    to   { width: 100%; }
+  }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav, section, footer { padding-left: 24px; padding-right: 24px; }
+    .hero { padding: 0 24px 60px; }
+    .masonry { columns: 2; }
+    .cat-grid { grid-template-columns: repeat(2, 1fr); }
+    #contact { grid-template-columns: 1fr; gap: 48px; }
+  }
+  @media (max-width: 600px) {
+    .masonry { columns: 1; }
+    .cat-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── LOADER ── -->
+<div id="loader">
+  <div class="loader-logo" id="loader-name"><!-- YOUR NAME --> Telma <span>.</span></div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- ── CUSTOM CURSOR ── -->
+<div id="cursor"><div id="cursor-dot"></div></div>
+<div id="cursor-ring"></div>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <div class="nav-logo" id="nav-logo" onclick="scrollToSection('home')" style="cursor:none;"><!-- YOUR NAME --> T<span>.</span></div>
+  <ul class="nav-links">
+    <li><button class="nav-btn" onclick="scrollToSection('favorites')" data-en="Favorites" data-lv="Izlase">Favorites</button></li>
+    <li><button class="nav-btn" onclick="scrollToSection('categories')" data-en="Categories" data-lv="Kategorijas">Categories</button></li>
+    <li><button class="nav-btn" onclick="scrollToSection('contact')" data-en="Contact" data-lv="Kontakti">Contact</button></li>
+  </ul>
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btn-en">EN</button>
+    <span class="lang-sep">/</span>
+    <button class="lang-btn" id="btn-lv">LV</button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+
+  <!-- Background image mosaic — replace src with your real images -->
+  <div class="hero-images">
+    <div class="hero-img-cell"><img src="images/photo1.jpeg" alt=""/></div>
+    <div class="hero-img-cell"><img src="images/photo19.jpeg" alt=""/></div>
+    <div class="hero-img-cell"><img src="images/photo4.jpeg" alt=""/></div>
+    <div class="hero-img-cell"><img src="images/photo20.jpeg" alt=""/></div>
+    <div class="hero-img-cell"><img src="images/photo14.jpeg" alt=""/></div>
+    <div class="hero-img-cell"><img src="images/photo6.jpeg" alt=""/></div>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow" data-en="Photography Portfolio" data-lv="Fotografēšanas portfolio">Photography Portfolio</p>
+    <h1 class="hero-title">
+      <span class="line" data-en="Moments" data-lv="Mirkļi">Moments</span>
+	<span class="line" data-en="worth" data-lv="ko vērts">worth</span>
+	<span class="line" data-en="keeping." data-lv="atcerēties.">keeping.</span>
+    </h1>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <strong data-en="Based in" data-lv="Atrodos">Based in</strong>
+        <span>Rīga, Latvia</span>
+      </div>
+      <div class="hero-meta-item">
+        <strong data-en="Focus" data-lv="Specializācija">Focus</strong>
+        <span data-en="Events · Sports · Candid" data-lv="Pasākumi · Sports · Ikdiena">Events · Sports · Candid</span>
+      </div>
+      <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        <span data-en="scroll" data-lv="ritiniet">scroll</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAVORITES ── -->
+<section id="favorites">
+  <div class="section-header reveal">
+    <span class="section-num">01</span>
+    <h2 class="section-title" data-en="Selected <em>favorites</em>" data-lv="Izvēlētā <em>izlase</em>">Selected <em>favorites</em></h2>
+  </div>
+
+  <!-- Masonry grid — replace src and alt with your actual photos -->
+  <div class="masonry reveal">
+
+    <div class="masonry-item" onclick="openLightbox(this)">
+      <img src="images/photo4.jpeg" alt="Event crowd" loading="lazy"/>
+      <div class="masonry-overlay"><span class="masonry-label" data-en="Event" data-lv="Pasākums">Event</span></div>
+    </div>
+
+    <div class="masonry-item" onclick="openLightbox(this)">
+      <img src="images/photo23.jpeg" alt="Sports action" loading="lazy"/>
+      <div class="masonry-overlay"><span class="masonry-label" data-en="Sports" data-lv="Sports">Sports</span></div>
+    </div>
+
+    <div class="masonry-item" onclick="openLightbox(this)">
+      <img src="images/photo21.jpeg" alt="Nature" loading="lazy"/>
+      <div class="masonry-overlay"><span class="masonry-label" data-en="Nature" data-lv="Daba">Nature</span></div>
+    </div>
+
+    <div class="masonry-item" onclick="openLightbox(this)">
+      <img src="images/photo8.jpeg" alt="Cars" loading="lazy"/>
+      <div class="masonry-overlay"><span class="masonry-label" data-en="Cars" data-lv="Auto">Cars</span></div>
+    </div>
+
+    <div class="masonry-item" onclick="openLightbox(this)">
+      <img src="images/photo1.jpeg" alt="Candid portrait" loading="lazy"/>
+      <div class="masonry-overlay"><span class="masonry-label" data-en="Candid" data-lv="Ikdiena">Candid</span></div>
+    </div>
+
+    <div class="masonry-item" onclick="openLightbox(this)">
+      <img src="images/photo17.jpeg" alt="Event stage" loading="lazy"/>
+      <div class="masonry-overlay"><span class="masonry-label" data-en="Event" data-lv="Pasākums">Event</span></div>
+    </div>
+
+    <div class="masonry-item" onclick="openLightbox(this)">
+      <img src="images/photo16.jpeg" alt="Sports" loading="lazy"/>
+      <div class="masonry-overlay"><span class="masonry-label" data-en="Sports" data-lv="Sports">Sports</span></div>
+    </div>
+
+    <div class="masonry-item" onclick="openLightbox(this)">
+      <img src="images/photo11.jpeg" alt="Nature landscape" loading="lazy"/>
+      <div class="masonry-overlay"><span class="masonry-label" data-en="Nature" data-lv="Daba">Nature</span></div>
+    </div>
+
+    <div class="masonry-item" onclick="openLightbox(this)">
+      <img src="images/photo26.jpeg" alt="Car detail" loading="lazy"/>
+      <div class="masonry-overlay"><span class="masonry-label" data-en="Cars" data-lv="Auto">Cars</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CATEGORIES ── -->
+<section id="categories">
+  <div class="section-header reveal">
+    <span class="section-num">02</span>
+    <h2 class="section-title" data-en="Browse by <em>category</em>" data-lv="Pārlūkot pēc <em>kategorijas</em>">Browse by <em>category</em></h2>
+  </div>
+
+  <div class="cat-tabs reveal">
+    <button class="cat-tab active" data-cat="all" data-en="All" data-lv="Visi">All</button>
+    <button class="cat-tab" data-cat="sports" data-en="Sports" data-lv="Sports">Sports</button>
+    <button class="cat-tab" data-cat="events" data-en="Events" data-lv="Pasākumi">Events</button>
+    <button class="cat-tab" data-cat="candid" data-en="Candid" data-lv="Ikdiena">Candid</button>
+    <button class="cat-tab" data-cat="nature" data-en="Nature" data-lv="Daba">Nature</button>
+    <button class="cat-tab" data-cat="cars" data-en="Cars" data-lv="Auto">Cars</button>
+    <button class="cat-tab" data-cat="other" data-en="Other" data-lv="Citi">Other</button>
+  </div>
+
+  <!-- Category items — add data-cat to each. Replace src with your photos. -->
+  <div class="cat-grid reveal">
+
+    <div class="cat-item visible" data-cat="sports" onclick="openLightbox(this)">
+      <img src="images/photo19.jpeg" alt="Sports" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Last seconds" data-lv="Pēdējās sekundes">Last seconds</div>
+        <div class="cat-item-sub" data-en="Sports" data-lv="Sports">Sports</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="sports" onclick="openLightbox(this)">
+      <img src="images/photo24.jpeg" alt="Sports" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="In motion" data-lv="Kustībā">In motion</div>
+        <div class="cat-item-sub" data-en="Sports" data-lv="Sports">Sports</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="events" onclick="openLightbox(this)">
+      <img src="images/photo9.jpeg" alt="Event" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Crowd energy" data-lv="Pūļa enerģija">Crowd energy</div>
+        <div class="cat-item-sub" data-en="Events" data-lv="Pasākumi">Events</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="events" onclick="openLightbox(this)">
+      <img src="images/photo20.jpeg" alt="Event" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="On stage" data-lv="Uz skatuves">On stage</div>
+        <div class="cat-item-sub" data-en="Events" data-lv="Pasākumi">Events</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="candid" onclick="openLightbox(this)">
+      <img src="images/photo15.jpeg" alt="Candid" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Decorated" data-lv="Appušķota">Decorated</div>
+        <div class="cat-item-sub" data-en="Candid" data-lv="Ikdiena">Candid</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="candid" onclick="openLightbox(this)">
+      <img src="images/photo25.jpeg" alt="Candid" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Cupid" data-lv="Kupidons">Cupid</div>
+        <div class="cat-item-sub" data-en="Candid" data-lv="Ikdiena">Candid</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="nature" onclick="openLightbox(this)">
+      <img src="images/photo21.jpeg" alt="Nature" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Fresh air" data-lv="Svaigs gaiss">Fresh air</div>
+        <div class="cat-item-sub" data-en="Nature" data-lv="Daba">Nature</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="nature" onclick="openLightbox(this)">
+      <img src="images/photo2.jpeg" alt="Nature" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Wide open" data-lv="Vaļā">Wide open</div>
+        <div class="cat-item-sub" data-en="Nature" data-lv="Daba">Nature</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="cars" onclick="openLightbox(this)">
+      <img src="images/photo26.jpeg" alt="Car" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Details" data-lv="Detaļas">Details</div>
+        <div class="cat-item-sub" data-en="Cars" data-lv="Auto">Cars</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="cars" onclick="openLightbox(this)">
+      <img src="images/photo23.jpeg" alt="Car" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Flare" data-lv="Spīdums">Flare</div>
+        <div class="cat-item-sub" data-en="Cars" data-lv="Auto">Cars</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="other" onclick="openLightbox(this)">
+      <img src="images/photo27.jpeg" alt="Other" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Teamwork" data-lv="Sadarbība">Teamwork</div>
+        <div class="cat-item-sub" data-en="Other" data-lv="Citi">Other</div>
+      </div>
+    </div>
+
+    <div class="cat-item visible" data-cat="other" onclick="openLightbox(this)">
+      <img src="images/photo10.jpeg" alt="Other" loading="lazy"/>
+      <div class="cat-item-overlay">
+        <div class="cat-item-title" data-en="Represent" data-lv="Pārstāvēt">Represent</div>
+        <div class="cat-item-sub" data-en="Other" data-lv="Citi">Other</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div style="grid-column:1/-1" class="reveal">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title" data-en="Get in <em>touch</em>" data-lv="Sazinies <em>ar mani</em>">Get in <em>touch</em></h2>
+    </div>
+  </div>
+
+  <div class="contact-text reveal">
+    <!-- Replace with your own tagline in both languages -->
+    <span data-en="Available for events, sports coverage, and creative projects in Rīga and beyond."
+          data-lv="Pieejama pasākumiem, sporta fotografēšanai un radošiem projektiem Rīgā un citur.">
+      Available for events, sports coverage, and creative projects in Rīga and beyond.
+    </span>
+  </div>
+
+  <div class="contact-block reveal reveal-delay-2">
+    <!-- ── REPLACE the values below with your actual contact info ── -->
+
+    <div class="contact-item">
+      <div class="contact-item-label" data-en="Email" data-lv="E-pasts">Email</div>
+      <a href="mailto:luize.brinkmane@gmail.com" class="contact-item-value">
+        <!-- YOUR EMAIL --> luize.brinkmane@gmail.com
+      </a>
+    </div>
+
+    <div class="contact-divider"></div>
+
+    <div class="contact-item">
+      <div class="contact-item-label">Instagram</div>
+      <a href="https://instagram.com/yourhandle" class="contact-item-value" target="_blank" rel="noopener">
+        <!-- YOUR INSTAGRAM --> @eksaktais
+      </a>
+    </div>
+
+    <div class="contact-divider"></div>
+
+    <div class="contact-item">
+      <div class="contact-item-label" data-en="Phone / WhatsApp" data-lv="Tālrunis / WhatsApp">Phone / WhatsApp</div>
+      <a href="tel:+37125442616" class="contact-item-value">
+        <!-- YOUR PHONE --> +371 25 442 616
+      </a>
+    </div>
+
+    <div class="contact-divider"></div>
+
+    <div class="contact-item">
+      <div class="contact-item-label" data-en="Location" data-lv="Atrašanās vieta">Location</div>
+      <span class="contact-item-value" data-en="Rīga, Latvia" data-lv="Rīga, Latvija">Rīga, Latvia</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="reveal">
+  <span class="footer-copy">
+    <!-- YOUR NAME --> &copy; <span id="year"></span> Telma. 
+    <span data-en="All rights reserved." data-lv="Visas tiesības aizsargātas.">All rights reserved.</span>
+  </span>
+  <span class="footer-right" data-en="Photography · Rīga" data-lv="Fotogrāfija · Rīga">Photography · Rīga</span>
+</footer>
+
+<!-- ── LIGHTBOX ── -->
+<div id="lightbox">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt=""/>
+</div>
+
+<script>
+  /* ─── SCROLL TO SECTION ─── */
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ─── YEAR ─── */
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ─── CURSOR ─── */
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%,-50%)`;
+  });
+
+  (function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
+    requestAnimationFrame(animRing);
+  })();
+
+  document.querySelectorAll('.nav-btn, button, .masonry-item, .cat-item, .cat-tab, .nav-logo').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+  });
+
+  /* ─── LOADER ─── */
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('gone'), 1400);
+  });
+
+  /* ─── NAV SCROLL ─── */
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ─── LANGUAGE SYSTEM ─── */
+  let currentLang = 'en';
+
+  function applyLang(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll('[data-en]').forEach(el => {
+      const val = el.getAttribute('data-' + lang);
+      if (!val) return;
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+        el.placeholder = val;
+      } else {
+        el.innerHTML = val;
+      }
+    });
+
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-lv').classList.toggle('active', lang === 'lv');
+  }
+
+  document.getElementById('btn-en').addEventListener('click', () => applyLang('en'));
+  document.getElementById('btn-lv').addEventListener('click', () => applyLang('lv'));
+
+  /* ─── CATEGORY FILTER ─── */
+  const catTabs = document.querySelectorAll('.cat-tab');
+  const catItems = document.querySelectorAll('.cat-item');
+
+  catTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      catTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const cat = tab.dataset.cat;
+
+      catItems.forEach(item => {
+        const match = cat === 'all' || item.dataset.cat === cat;
+        item.classList.toggle('visible', match);
+        item.style.animation = match ? 'fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards' : 'none';
+      });
+    });
+  });
+
+  /* ─── LIGHTBOX ─── */
+  function openLightbox(el) {
+    const img = el.querySelector('img');
+    const lb = document.getElementById('lightbox');
+    document.getElementById('lightbox-img').src = img.src;
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('lightbox').addEventListener('click', function(e) {
+    if (e.target === this) closeLightbox();
+  });
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  /* ─── SCROLL REVEAL ─── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  revealEls.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
